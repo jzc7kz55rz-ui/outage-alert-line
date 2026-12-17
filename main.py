@@ -1,25 +1,37 @@
-import os
+"""A three-word production outage alert, plus the reason in brackets.
 
-ENTRY = "Pager Screaming Again (the 'one tiny fix' deployed at 4:59 p.m. on Friday has opinions)"
-MAX_CHARS = 140  # the gate accepts 1..140 characters
+Three words up front, one parenthetical confession behind them,
+all inside the 140-character gate.
+"""
+
+from pathlib import Path
+
+ALERT = (
+    "Pager Screaming Again (the 'one tiny fix' deployed at 4:59 p.m. "
+    "on Friday has opinions)"
+)
+GATE_LIMIT = 140
 
 
-def entry_text():
-    text = ENTRY.strip()
-    assert 1 <= len(text) <= MAX_CHARS, "entry must fit the gate"
-    return text
+def checked_alert() -> str:
+    line = ALERT.strip()
+    if not 1 <= len(line) <= GATE_LIMIT:
+        raise ValueError(f"alert is {len(line)} chars, gate is {GATE_LIMIT}")
+    return line
 
 
-def main():
-    out_dir = "/output"
+def alert_path() -> Path:
+    output = Path("/output")
     try:
-        os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, "entry.txt")
+        output.mkdir(parents=True, exist_ok=True)
+        return output / "entry.txt"
     except OSError:
-        path = "entry.txt"
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(entry_text())
+        return Path("entry.txt")
+
+
+def page_everyone() -> None:
+    alert_path().write_text(checked_alert(), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    page_everyone()
